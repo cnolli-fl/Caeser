@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace Caeser.Core;
@@ -54,10 +55,19 @@ public static partial class DownloadInput
 
 public sealed record DownloadRequest(
     Uri Url, string Destination, DownloadSource Source,
-    VideoQuality Quality = VideoQuality.Best, VideoFormat Format = VideoFormat.Automatic, Uri? MatchedUrl = null, string? FileName = null)
+    VideoQuality Quality = VideoQuality.Best, VideoFormat Format = VideoFormat.Automatic, Uri? MatchedUrl = null, string? FileName = null, Clip? Clip = null)
 {
+    /// <summary>Quem baixa de fato: um recorte do Spotify usa o yt-dlp na versão encontrada no YouTube.</summary>
+    [JsonIgnore] public DownloadSource Extractor => Clip != null ? DownloadSource.Video : Source;
+
+    private string DefaultName => Clip == null ? "%(title)s.%(ext)s" :
+        $"%(title)s [{Clip.Interval}{(Format == VideoFormat.Mp3 ? " áudio" : "")}].%(ext)s";
+
     public IReadOnlyList<string> VideoArguments(string toolsDirectory)
     {
+        var target = Source == DownloadSource.Spotify
+            ? MatchedUrl ?? throw new InvalidOperationException("A faixa precisa ser localizada no YouTube antes de cortar.")
+            : Url;
         var args = new List<string>
         {
             "--ignore-config", "--newline", "--no-quiet", "--progress", "--no-playlist",
@@ -66,7 +76,7 @@ public sealed record DownloadRequest(
             "--print", "after_move:CAESER_FILE:%(filepath)j",
             "--ffmpeg-location", toolsDirectory,
             "--js-runtimes", $"deno:{Path.Combine(toolsDirectory, "deno.exe")}",
-            "--paths", Destination, "-o", FileName == null ? "%(title)s.%(ext)s" : FileName.Replace("%", "%%") + ".%(ext)s",
+            "--paths", Destination, "-o", FileName == null ? DefaultName : FileName.Replace("%", "%%") + ".%(ext)s",
             "--progress-template",
             "download:download:%(progress._percent_str)s|%(progress._downloaded_bytes_str)s|%(progress._total_bytes_str)s|%(progress._speed_str)s|%(progress._eta)s",
             "-f", FormatSelector()
@@ -77,7 +87,18 @@ public sealed record DownloadRequest(
             case VideoFormat.WebM: args.AddRange(["--merge-output-format", "webm"]); break;
             case VideoFormat.Mp3: args.AddRange(["-x", "--audio-format", "mp3", "--audio-quality", "0"]); break;
         }
-        args.AddRange(["--", Url.AbsoluteUri]);
+        if (Clip != null)
+        {
+            var minimum = Clip.End is { } end ? end - 1 : Clip.Start;
+            args.AddRange(["--match-filters", $"!is_live & duration >? {minimum}",
+                "--download-sections", Clip.Section, "--force-keyframes-at-cuts"]);
+            // Reencode no ponto de corte para o trecho não carregar pacotes anteriores a ele.
+            if (Format == VideoFormat.Mp3)
+                args.AddRange(["--downloader-args", "ffmpeg_o:-vn -c:a libmp3lame -q:a 0 -f mp3", "--add-metadata"]);
+            else
+                args.AddRange(["--downloader-args", "ffmpeg_o:-c:v libx264 -preset veryfast -crf 18 -c:a aac"]);
+        }
+        args.AddRange(["--", target.AbsoluteUri]);
         return args;
     }
 
@@ -106,6 +127,7 @@ public sealed record DownloadRequest(
         return Format switch
         {
             VideoFormat.Mp3 => "bestaudio/best",
+            VideoFormat.Mp4 when Clip != null => $"bv{h}[ext=mp4]+ba[ext=m4a]/b{h}[ext=mp4]",
             VideoFormat.Mp4 =>
                 $"bv*{h}[ext=mp4][vcodec^=avc1]+ba[ext=m4a]/bv*{h}[ext=mp4]+ba[ext=m4a]/b{h}[ext=mp4]/b{h}",
             VideoFormat.WebM => $"bv*{h}[ext=webm]+ba[ext=webm]/bv*{h}+ba/b{h}",
