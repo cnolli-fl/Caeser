@@ -75,7 +75,14 @@ public sealed partial class MainWindow : Window
     private void ViewModel_Changed(object? sender, PropertyChangedEventArgs e)
     {
         if (SourceBar.SelectedSource != ViewModel.Source) SourceBar.SelectedSource = ViewModel.Source;
+        if (ViewModel.ClipTimeline is { } selection)
+        {
+            ClipLead.Width = new GridLength(selection.Start, GridUnitType.Star);
+            ClipSpan.Width = new GridLength(Math.Max(selection.End - selection.Start, 0.005), GridUnitType.Star);
+            ClipTail.Width = new GridLength(Math.Max(1 - selection.End, 0), GridUnitType.Star);
+        }
     }
+    private void ClipToggle_Click(object sender, RoutedEventArgs e) => ViewModel.ClipEnabled = !ViewModel.ClipEnabled;
     private void Source_Changed(object? sender, EventArgs e)
     {
         if (ViewModel != null) ViewModel.Source = SourceBar.SelectedSource;

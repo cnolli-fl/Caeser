@@ -129,6 +129,48 @@
                                 <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="Converte a melhor faixa de áudio disponível para MP3 em qualidade máxima."
                                     Visibility="{Binding AudioQualityVisibility}" Style="{StaticResource CaeserHelp}" />
                             </Grid>
+                            <Border Padding="14" CornerRadius="14" Background="{ThemeResource CaeserSelector}">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE8C6;" FontSize="18" Foreground="{ThemeResource CaeserAccent}" AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ClipHeading}" Style="{StaticResource CaeserBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button x:Name="ClipToggle" Grid.Column="2" Content="{Binding ClipToggleText}" Click="ClipToggle_Click" MinHeight="30" MinWidth="96" CornerRadius="8"
+                                            AutomationProperties.Name="{Binding ClipToggleName}" AutomationProperties.AutomationId="clip-toggle" />
+                                    </Grid>
+                                    <StackPanel Visibility="{Binding ClipVisibility}" Spacing="10">
+                                        <Grid ColumnSpacing="14">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <StackPanel Spacing="5">
+                                                <TextBlock Text="Início" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource CaeserForeground}" />
+                                                <TextBox x:Name="ClipStartBox" Width="130" MaxLength="12" PlaceholderText="1:20" CornerRadius="8"
+                                                    Text="{Binding ClipStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    AutomationProperties.Name="Início do trecho" AutomationProperties.AutomationId="clip-start" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="5">
+                                                <TextBlock Text="Fim" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource CaeserForeground}" />
+                                                <TextBox x:Name="ClipEndBox" Width="130" MaxLength="12" PlaceholderText="Até o fim" CornerRadius="8"
+                                                    Text="{Binding ClipEnd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    AutomationProperties.Name="Fim do trecho, opcional" AutomationProperties.AutomationId="clip-end" />
+                                            </StackPanel>
+                                            <Border Grid.Column="3" VerticalAlignment="Bottom" CornerRadius="10" Background="{ThemeResource CaeserSurface}" Padding="10,4" Margin="0,0,0,4">
+                                                <TextBlock Text="{Binding ClipFormatLabel}" Style="{StaticResource CaeserHelp}" AutomationProperties.Name="Formato do trecho" />
+                                            </Border>
+                                        </Grid>
+                                        <Border Height="8" CornerRadius="4" Background="{ThemeResource CaeserSurface}" Visibility="{Binding ClipTimelineVisibility}"
+                                            AutomationProperties.Name="Posição do trecho na duração total">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition x:Name="ClipLead" Width="0*" /><ColumnDefinition x:Name="ClipSpan" Width="1*" /><ColumnDefinition x:Name="ClipTail" Width="0*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="1" CornerRadius="4" Background="{ThemeResource CaeserAccent}" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Text="{Binding ClipFeedback}" Style="{StaticResource CaeserBody}" AutomationProperties.LiveSetting="Polite" />
+                                        <TextBlock Text="{Binding ClipHelp}" Style="{StaticResource CaeserHelp}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Nome do arquivo" FontWeight="SemiBold" Foreground="{ThemeResource CaeserForeground}" />
                                 <TextBox x:Name="FileNameInput" Text="{Binding FileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

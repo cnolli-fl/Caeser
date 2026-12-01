@@ -112,10 +112,12 @@ public sealed partial class DownloadViewModel
     {
         try
         {
-            var requests = DesktopLibrary.Batch(text, source, Destination, quality.Value, format.Value, Preview, FileName);
+            Clip? clip = null;
+            if (ClipEnabled && !TryGetClip(out clip, out var clipError)) throw new ArgumentException(clipError);
+            var requests = DesktopLibrary.Batch(text, source, Destination, quality.Value, format.Value, Preview, FileName, clip);
             var additions = library.AddToQueue(requests, Preview);
             SavePreferences(); Persist();
-            FileName = ""; UrlText = ""; if (additions < requests.Count) PreviewMessage = "Links repetidos foram ignorados. Use o Histórico para baixar novamente.";
+            FileName = ""; clipEnabled = false; clipStart = clipEnd = ""; UrlText = ""; if (additions < requests.Count) PreviewMessage = "Links repetidos foram ignorados. Use o Histórico para baixar novamente.";
             RefreshLibrary(); PumpQueue();
         }
         catch (ArgumentException e) { ReportError(e.Message); }

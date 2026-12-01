@@ -7,10 +7,11 @@ public sealed class ToolLocator(string applicationDirectory)
         ["yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe", "spotdl.exe"];
 
     public string Tool(string name) => Path.Combine(ToolsDirectory, name);
-    public IReadOnlyList<string> Missing(DownloadSource source)
+    public IReadOnlyList<string> Missing(DownloadSource source, bool clipped = false)
     {
+        // Um trecho do Spotify usa o spotDL para achar a faixa e o yt-dlp para cortar.
         string[] names = source == DownloadSource.Spotify
-            ? ["spotdl.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe"]
+            ? clipped ? ["spotdl.exe", "yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe"] : ["spotdl.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe"]
             : ["yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe"];
         return names.Where(n => !File.Exists(Tool(n))).ToArray();
     }

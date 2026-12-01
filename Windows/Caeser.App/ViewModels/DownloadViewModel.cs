@@ -86,9 +86,9 @@ public sealed partial class DownloadViewModel : INotifyPropertyChanged
     public string Eta => progress.Eta;
     public string Logs => log.Count == 0 ? "O andamento e os detalhes do download aparecem aqui." : string.Join('\n', log);
     public bool HasLogs => log.Count > 0;
-    public bool CanStart => !string.IsNullOrWhiteSpace(text);
+    public bool CanStart => !string.IsNullOrWhiteSpace(text) && (!ClipEnabled || TryGetClip(out _, out _));
     public string ActionTitle => library.Paused ? "Baixar e continuar fila" : IsBusy ? "Adicionar e baixar" : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 1 ? "Baixar todos" :
-        Source == DownloadSource.Spotify || Format.Value == VideoFormat.Mp3 ? "Baixar MP3" : "Baixar";
+        ClipEnabled ? "Baixar trecho" : Source == DownloadSource.Spotify || Format.Value == VideoFormat.Mp3 ? "Baixar MP3" : "Baixar";
     public string ActionGlyph => "\uE896";
     public string LinkLabel => Source == DownloadSource.Spotify ? "Link do Spotify" : "Link do vídeo";
     public string Placeholder => Source == DownloadSource.Spotify ? "https://open.spotify.com/track/…" : "https://www.youtube.com/watch?v=…";
@@ -135,11 +135,11 @@ public sealed partial class DownloadViewModel : INotifyPropertyChanged
     {
         var request = item.Request;
         Error = null; IsBusy = true; HasResult = false; Succeeded = false;
-        progress = new(); log.Clear(); activeSource = request.Source;
+        progress = new(); log.Clear(); activeSource = request.Extractor;
         cancellation = new();
         LastDestination = request.Destination;
-        Status = request.Source == DownloadSource.Spotify ? "Identificando as músicas do Spotify…" : "Preparando download…";
-        Append(request.Source == DownloadSource.Spotify ?
+        Status = request.Extractor == DownloadSource.Spotify ? "Identificando as músicas do Spotify…" : "Preparando download…";
+        Append(request.Extractor == DownloadSource.Spotify ?
             "Spotify identifica as músicas. O áudio será buscado no YouTube e salvo em MP3." : "Iniciando yt-dlp…");
         Append($"Destino: {Destination}");
         Changed(); timer.Start();
@@ -152,7 +152,7 @@ public sealed partial class DownloadViewModel : INotifyPropertyChanged
             else if (result.Succeeded)
             {
                 Succeeded = true; Status = "Download concluído"; item.State = QueueState.Completed;
-                if (request.Source == DownloadSource.Spotify && request.Url.AbsolutePath.Contains("/track/"))
+                if (request.Source == DownloadSource.Spotify && request.Clip == null && request.Url.AbsolutePath.Contains("/track/"))
                 {
                     var suffix = request.FileName == null ? $"[{request.Url.Segments.Last()}].mp3" : request.FileName + ".mp3";
                     item.Files = Directory.EnumerateFiles(request.Destination).Where(f => request.FileName == null ? f.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) : Path.GetFileName(f).Equals(suffix, StringComparison.OrdinalIgnoreCase)).ToList();

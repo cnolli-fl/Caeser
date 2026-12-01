@@ -44,6 +44,7 @@ O pacote já inclui as ferramentas. Não é necessário instalar Python, .NET, F
 
 - Prévia automática com capa, título, autor e duração quando disponíveis. Para música individual do Spotify, mostra a correspondência no YouTube e usa o mesmo vídeo no download.
 - Fila de até 100 pendentes, com até 50 links por entrada. Pode misturar origens, organizar/remover pendentes, cancelar o atual e pausar antes do próximo. Cada item conserva formato, qualidade e destino.
+- Cortar vídeo ou áudio: ative **Cortar vídeo/áudio**, informe início e fim (`1:20`, `1:02:03`) e baixe só o trecho, em MP4 ou MP3. Deixe o fim em branco para ir até o final. Vale para um vídeo ou uma faixa por vez; no Spotify o corte usa a versão encontrada no YouTube. O nome do arquivo inclui o intervalo, a menos que você escolha um nome.
 - Histórico dos últimos 100 downloads e recuperação da fila pausada após reabrir. Limpar o histórico preserva seus arquivos.
 - Preferências por origem e aviso de novas releases estáveis de Windows. A partir da 2.1.0, instalações registradas podem baixar e iniciar atualizações compatíveis dentro do aplicativo.
 - Mesmo design clean, identidade violeta, logos e componentes nativos. Os downloads MP3 mantêm a qualidade máxima de conversão.
